@@ -145,32 +145,29 @@ def scan_kind(db, kind, endpoint, client, args):
             records[str(item_id)] = value
             stats["changed"] += 1
 
+    # Always recheck the IDs immediately after the highest existing record.
+    # The old tail cursor is informational only, never a starting point.
+    tail_end = max_known + args.tail
+    for item_id in range(max_known + 1, tail_end + 1):
+        probe(item_id)
+    if args.tail:
+        progress[kind + "_tail"] = tail_end
+
+    # Independent forward scan remains a fallback for large ID gaps.
     for item_id in range(initial_forward + 1, initial_forward + args.forward + 1):
         probe(item_id)
-        progress[kind] = item_id
+    progress[kind] = max(initial_forward + args.forward, tail_end)
 
-    # Tail holes after the newest known title: round-robin independently
-    # from the forward cursor so late additions are not skipped forever.
-    start, end = max_known + 1, initial_forward
-    if start <= end:
-        key = kind + "_tail"
-        cursor = progress.get(key, start - 1)
-        if type(cursor) is not int or cursor < start - 1 or cursor > end:
-            cursor = start - 1
-        for _ in range(min(args.tail, end - start + 1)):
-            cursor = start if cursor >= end else cursor + 1
-            if str(cursor) not in records:
-                probe(cursor)
-        progress[key] = cursor
-
-    # Previously missing old IDs: skip occupied IDs without HTTP requests.
+    # Revisit all previously scanned missing IDs, including the old distant
+    # tail, so late records outside the priority window are still discoverable.
     key = kind + "_holes"
+    holes_end = initial_forward
     cursor = progress.get(key, 0)
-    if type(cursor) is not int or not 0 <= cursor <= max_known:
+    if type(cursor) is not int or not 0 <= cursor <= holes_end:
         cursor = 0
     checks, visited = 0, 0
-    while checks < args.holes and visited < max_known:
-        cursor = 1 if cursor >= max_known else cursor + 1
+    while checks < args.holes and visited < holes_end:
+        cursor = 1 if cursor >= holes_end else cursor + 1
         visited += 1
         if str(cursor) not in records and cursor not in seen:
             probe(cursor)

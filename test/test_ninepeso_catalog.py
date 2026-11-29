@@ -21,6 +21,7 @@ def record(item_id):
 class FakeApi(BaseHTTPRequestHandler):
     fail = False
     calls = []
+    known = {}
 
     def do_GET(self):
         FakeApi.calls.append(self.path)
@@ -34,9 +35,7 @@ class FakeApi(BaseHTTPRequestHandler):
             return
         kind = parts[2]
         item_id = int(parts[3])
-        known = {"movies": {1, 2, 3, 6, 7},
-                 "tv-series": {1, 3, 4, 6}}
-        if item_id not in known.get(kind, set()):
+        if item_id not in FakeApi.known.get(kind, set()):
             self.send_response(404)
             self.end_headers()
             return
@@ -65,6 +64,8 @@ class NinePesoCatalogTests(unittest.TestCase):
         self.db.write_text(json.dumps(self.baseline), encoding="utf-8")
         FakeApi.fail = False
         FakeApi.calls = []
+        FakeApi.known = {"movies": {1, 2, 3, 6, 7},
+                         "tv-series": {1, 3, 4, 6}}
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), FakeApi)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
@@ -101,6 +102,49 @@ class NinePesoCatalogTests(unittest.TestCase):
         self.assertIn("OK:", result.stdout)
         state = json.loads((self.db.parent / "9peso-maintenance.json").read_text())
         self.assertEqual(state["progress"]["movies"], 8)
+
+    def test_tail_rechecks_nearest_ids_and_moves_only_after_discovery(self):
+        self.baseline["progress"].update(movies=100, movies_tail=90)
+        self.db.write_text(json.dumps(self.baseline), encoding="utf-8")
+        options = ("--forward", "2", "--tail", "2", "--holes", "0",
+                   "--refresh", "0")
+        FakeApi.known["movies"].discard(7)
+        for _ in range(2):
+            FakeApi.calls = []
+            result = self.run_indexer(options)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual([p for p in FakeApi.calls if "/movies/" in p][:2],
+                             ["/api/movies/7/", "/api/movies/8/"])
+        FakeApi.known["movies"].add(7)
+        result = self.run_indexer(options)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("7", json.loads(self.db.read_text())["movies"])
+        FakeApi.calls = []
+        result = self.run_indexer(options)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([p for p in FakeApi.calls if "/movies/" in p][:2],
+                         ["/api/movies/8/", "/api/movies/9/"])
+
+    def test_holes_revisit_previously_scanned_distant_tail(self):
+        self.baseline["progress"].update(movies=100, movies_holes=49)
+        self.db.write_text(json.dumps(self.baseline), encoding="utf-8")
+        FakeApi.known["movies"].add(50)
+        result = self.run_indexer(("--forward", "0", "--tail", "2",
+                                   "--holes", "1", "--refresh", "0"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("50", json.loads(self.db.read_text())["movies"])
+
+    def test_refresh_cycles_and_missing_existing_records_are_preserved(self):
+        FakeApi.known["movies"].discard(3)
+        options = ("--forward", "0", "--tail", "0", "--holes", "0",
+                   "--refresh", "1")
+        for item_id in (1, 3, 6, 1):
+            FakeApi.calls = []
+            result = self.run_indexer(options)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual([p for p in FakeApi.calls if "/movies/" in p],
+                             [f"/api/movies/{item_id}/"])
+        self.assertIn("3", json.loads(self.db.read_text())["movies"])
 
     def test_empty_cycle_only_updates_small_progress_file(self):
         before = self.db.read_bytes()
