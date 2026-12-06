@@ -1,18 +1,18 @@
 {
-  "updated_at": 1796473871025,
-  "total": 1507,
+  "updated_at": 1796560019952,
+  "total": 1508,
   "meta": {
     "in_progress": false,
     "discovery_pages_scanned": 180,
     "discovery_rows_seen": 3600,
-    "unique_movies_checked": 3600,
-    "duplicate_movies_skipped": 0,
-    "existing_collections_seen": 1327,
+    "unique_movies_checked": 3596,
+    "duplicate_movies_skipped": 4,
+    "existing_collections_seen": 1303,
     "collection_requests": 14,
     "collections_rejected_single_part": 0,
-    "collections_rejected_low_quality": 14,
-    "added_now": 0,
-    "api_requests": 3794,
+    "collections_rejected_low_quality": 13,
+    "added_now": 1,
+    "api_requests": 3790,
     "retries": 0,
     "request_errors": 0,
     "config": {
@@ -10581,6 +10581,13 @@
       "poster_path": "/v367SkEOMZzSRiPYZ3ukEJMJQvN.jpg",
       "backdrop_path": "/dOCp3rhXatKgiVbx9jvd8qgKJAf.jpg",
       "parts_count": 2
+    },
+    {
+      "id": 754601,
+      "name": "Люпен III",
+      "poster_path": "/l6yAOuDW9vzGFWqlnPHzX8gp8CG.jpg",
+      "backdrop_path": "/axNjmTvbS70XmuRXklu5s60vyGz.jpg",
+      "parts_count": 5
     }
   ]
 }
