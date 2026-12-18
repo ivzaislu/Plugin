@@ -1,17 +1,17 @@
 {
-  "updated_at": 1797503104794,
-  "total": 1513,
+  "updated_at": 1797588382622,
+  "total": 1514,
   "meta": {
     "in_progress": false,
     "discovery_pages_scanned": 180,
     "discovery_rows_seen": 3600,
-    "unique_movies_checked": 3600,
-    "duplicate_movies_skipped": 0,
-    "existing_collections_seen": 1345,
-    "collection_requests": 16,
+    "unique_movies_checked": 3599,
+    "duplicate_movies_skipped": 1,
+    "existing_collections_seen": 1340,
+    "collection_requests": 17,
     "collections_rejected_single_part": 0,
     "collections_rejected_low_quality": 16,
-    "added_now": 0,
+    "added_now": 1,
     "api_requests": 3796,
     "retries": 0,
     "request_errors": 0,
@@ -10623,6 +10623,13 @@
       "poster_path": "/lUVkS0YTbEUbbxAr0awy2wjd7mt.jpg",
       "backdrop_path": "/dgRcfSbOjWEreQaGkkeEk85jBWM.jpg",
       "parts_count": 2
+    },
+    {
+      "id": 363015,
+      "name": "Frosty the Snowman",
+      "poster_path": "/p4W9r7FaSs21P9I6PRjrl6qXrXY.jpg",
+      "backdrop_path": "/9C08pJcp2gBlHrjb8ArYNG18xX4.jpg",
+      "parts_count": 5
     }
   ]
 }
