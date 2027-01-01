@@ -1,18 +1,18 @@
 {
-  "updated_at": 1798716579180,
-  "total": 1525,
+  "updated_at": 1798803594093,
+  "total": 1526,
   "meta": {
     "in_progress": false,
     "discovery_pages_scanned": 180,
     "discovery_rows_seen": 3600,
-    "unique_movies_checked": 3600,
-    "duplicate_movies_skipped": 0,
-    "existing_collections_seen": 1258,
-    "collection_requests": 16,
+    "unique_movies_checked": 3595,
+    "duplicate_movies_skipped": 5,
+    "existing_collections_seen": 1272,
+    "collection_requests": 18,
     "collections_rejected_single_part": 1,
-    "collections_rejected_low_quality": 15,
-    "added_now": 0,
-    "api_requests": 3796,
+    "collections_rejected_low_quality": 16,
+    "added_now": 1,
+    "api_requests": 3793,
     "retries": 0,
     "request_errors": 0,
     "config": {
@@ -25,7 +25,7 @@
       "min_part_vote_count": 10,
       "min_qualified_parts": 2,
       "from_year": 1978,
-      "to_year": 2027,
+      "to_year": 2028,
       "include_adult": false,
       "max_collections": 3500,
       "delay_ms": 100,
@@ -10707,6 +10707,13 @@
       "poster_path": "/qoGN5dPFTe9HCeLF8NUVjUzbL9B.jpg",
       "backdrop_path": "/rrDc86vxYrKhIDAA6MdD1u6Woig.jpg",
       "parts_count": 4
+    },
+    {
+      "id": 689287,
+      "name": "Re:Zero. Жизнь с нуля в альтернативном мире",
+      "poster_path": "/hHb5t1GltLgoi66R4QcqApjLMVQ.jpg",
+      "backdrop_path": "/dRn9EOhDWNDJuxSz0WXgxfHbLyn.jpg",
+      "parts_count": 2
     }
   ]
 }
